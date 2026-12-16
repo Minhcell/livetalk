@@ -35,6 +35,11 @@ jobs:
       - name: Generate Gradle Wrapper
         run: gradle wrapper --gradle-version 8.7 --no-daemon
 
+      - name: Chèn khóa kích hoạt
+        env:
+          PUB: ${{ secrets.UNLOCK_PUBKEY }}
+          PUB_DEFAULT: "BBEKRpBYPPtPeG9028ZstI0jEN2uyJQLXt3OY2z8OAfzcpvq0N63CyuYIjtTgKPDDOtgO9Az3hpNJgHwRZ112uA"
+        run: bash "$GITHUB_WORKSPACE/tools/unlock/inject.sh"
       - name: Build debug APK
         run: ./gradlew assembleDebug --no-daemon --stacktrace
 
