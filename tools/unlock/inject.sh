@@ -3,6 +3,11 @@
 # Dùng được cho project có sẵn trong repo lẫn project tạo ra lúc build.
 cd "${GITHUB_WORKSPACE:-.}"
 HERE="tools/unlock"
+# Ký APK bằng khóa cố định: bản mới cài đè lên bản cũ, không phải gỡ app
+if [ -f "$HERE/debug.keystore" ]; then
+  mkdir -p "$HOME/.android" && cp -f "$HERE/debug.keystore" "$HOME/.android/debug.keystore"
+  echo "Khoa ky co dinh: da cai"
+fi
 P=$(echo "${PUB:-$PUB_DEFAULT}" | tr -d ' \r\n')
 N=0
 for MAN in $(grep -rl --include=AndroidManifest.xml "android.intent.category.LAUNCHER" . 2>/dev/null \
