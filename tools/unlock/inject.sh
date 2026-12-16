@@ -4,9 +4,10 @@
 cd "${GITHUB_WORKSPACE:-.}"
 HERE="tools/unlock"
 # Ký APK bằng khóa cố định: bản mới cài đè lên bản cũ, không phải gỡ app
+KS=""
 if [ -f "$HERE/debug.keystore" ]; then
-  mkdir -p "$HOME/.android" && cp -f "$HERE/debug.keystore" "$HOME/.android/debug.keystore"
-  echo "Khoa ky co dinh: da cai"
+  KS="$(cd "$HERE" && pwd)/debug.keystore"
+  for d in "$HOME/.android" "${ANDROID_USER_HOME:-$HOME/.android}"; do mkdir -p "$d" && cp -f "$KS" "$d/debug.keystore"; done
 fi
 P=$(echo "${PUB:-$PUB_DEFAULT}" | tr -d ' \r\n')
 N=0
@@ -29,6 +30,16 @@ open(p, 'w', encoding='utf-8').write(s[:i] + add + s[i:])
 PY
   fi
   if [ -n "$P" ]; then sed -i "s|__UNLOCKPUB__|$P|" "$D/Activation.java"; fi
+  if [ -n "$KS" ]; then
+    MOD="$(dirname "$(dirname "$(dirname "$MAN")")")"
+    if [ -f "$MOD/build.gradle" ] && ! grep -q "unlock-fixed-sign" "$MOD/build.gradle"; then
+      printf '\n// unlock-fixed-sign\nandroid { signingConfigs { debug { storeFile file("%s"); storePassword "android"; keyAlias "androiddebugkey"; keyPassword "android" } } }\n' "$KS" >> "$MOD/build.gradle"
+      echo "Khoa ky co dinh: $MOD/build.gradle"
+    elif [ -f "$MOD/build.gradle.kts" ] && ! grep -q "unlock-fixed-sign" "$MOD/build.gradle.kts"; then
+      printf '\n// unlock-fixed-sign\nandroid { signingConfigs { getByName("debug") { storeFile = file("%s"); storePassword = "android"; keyAlias = "androiddebugkey"; keyPassword = "android" } } }\n' "$KS" >> "$MOD/build.gradle.kts"
+      echo "Khoa ky co dinh: $MOD/build.gradle.kts"
+    fi
+  fi
   echo "Da chen khoa vao: $MAN"
   N=$((N+1))
 done
